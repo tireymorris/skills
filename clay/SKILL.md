@@ -12,7 +12,7 @@ Clay computes layout; it does not draw. Each frame, declare the whole UI tree, g
 
 ## Check the vendored API first
 
-Clay macros/config changed between releases. Inspect the project's `clay.h`; don't copy examples blindly. v0.12+ uses `CLAY({ ... }) { children }`; older versions use separate config macros. `.clip` is newer than `.scroll`.
+Clay macros/config changed between releases. Inspect the project's `clay.h`; do not copy examples without checking the vendored API. v0.12+ uses `CLAY({ ... }) { children }`; older versions use separate config macros. `.clip` is newer than `.scroll`.
 
 ## Setup and frame order
 

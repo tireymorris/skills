@@ -11,7 +11,7 @@ Follow the repository's Rust edition, MSRV, naming, and dependency conventions. 
 
 - Name crates/modules/functions/variables `snake_case`, types/traits/variants `UpperCamelCase`, and constants/statics `SCREAMING_SNAKE_CASE`. Use descriptive names; avoid unexplained abbreviations.
 - Run `cargo fmt --check`, the relevant `cargo test` command, and `cargo clippy --all-targets --all-features` when supported by the project. If a command is unavailable or incompatible with the MSRV, report that instead of silently skipping it.
-- For input parameters, use `&T` for read-only borrowing, `&mut T` for mutation, and owned `T` when the function stores, consumes, or transfers ownership. Clone only when an independent owned value is actually needed.
+- For input parameters, use `&T` for read-only borrowing, `&mut T` for mutation, and owned `T` when the function stores, consumes, or transfers ownership. Clone only when an independent owned value is required.
 - Represent absence with `Option<T>` and recoverable failure with `Result<T, E>`. Use `?` to propagate; attach context at abstraction boundaries. Reserve `panic!`/`unwrap()` for tests, proven invariants, or unrecoverable programmer errors—not ordinary input or I/O failures.
 - Use enums or dedicated types for states with more than a simple true/false meaning. Avoid boolean parameters when a named enum or separate function would make a call's meaning clearer.
 - Prefer concrete types. Add a trait or generic only when multiple implementations or reusable behavior justify it. Use iterators when they make a transformation clearer; use loops when they make state or early exits clearer.

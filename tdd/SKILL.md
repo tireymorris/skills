@@ -1,11 +1,11 @@
 ---
 name: tdd
-description: Default for behavior changes and bug fixes when a useful automated test can express the contract; adapt when test-first is impractical or contrary to the user's scope.
+description: Default for behavior changes and bug fixes when an automated test can express the contract; adapt when test-first is impractical or contrary to the user's scope.
 ---
 
 # TDD
 
-Use test-first for behavior changes and bug fixes when an automated test can express the contract. For exploratory hunting in existing behavior, use `red-spec-hunt`. Do not discard working code just because its test was written later.
+Use test-first for behavior changes and bug fixes when an automated test can express the contract. For exploratory hunting in existing behavior, use `red-spec-hunt`. Do not discard working code because its test was written after the code.
 
 ## Red–green–refactor procedure
 

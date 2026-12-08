@@ -9,7 +9,7 @@ description: >-
 
 # Tautology hunt
 
-Find tests that pass without independently checking the behavior they claim to protect. A test is not tautological merely because it is simple, duplicates a value, or tests an implementation detail; show a concrete way an incorrect behavior could survive it.
+Find tests that pass without independently checking the behavior they claim to protect. A test is not tautological only because it is simple, duplicates a value, or tests an implementation detail; show a concrete way an incorrect behavior could survive it.
 
 ## Hunt loop
 
@@ -18,7 +18,7 @@ Find tests that pass without independently checking the behavior they claim to p
 3. Form one plausible incorrect implementation (a **mutant**) that violates the contract: ignore a filter, reverse an order, drop a field, mishandle a boundary, or return the wrong result.
 4. Prefer an existing mutation-testing tool. Otherwise, reason from the test or make a minimal temporary mutation only in an isolated clean worktree/copy. Never overwrite user changes, commit a mutant, or leave production code changed.
 5. Run the focused test against the mutant. If it still passes, the test has demonstrated a blind spot. If it fails, that mutant is killed; record the result and try another high-value hypothesis only if warranted.
-6. Strengthen a surviving test with an independent, behavior-focused oracle and realistic discriminating inputs. Run it against both the intended implementation and the mutant: it must pass the former and fail the latter. Keep only changes that add meaningful protection.
+6. Strengthen a surviving test with an independent, behavior-focused oracle and realistic discriminating inputs. Run it against both the intended implementation and the mutant: it must pass the former and fail the latter. Keep only changes that detect the targeted incorrect behavior.
 7. Repeat one probe at a time. Stop when high-risk behavior is protected, mutants are killed, or remaining hypotheses are speculative.
 
 ## Good oracles

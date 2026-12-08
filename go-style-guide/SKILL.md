@@ -10,7 +10,7 @@ Follow the repository's Go version, package layout, and local conventions. If no
 ## Defaults
 
 - Use short, lowercase package names without underscores; avoid package-name repetition in exported identifiers (for example, `http.Server`, not `http.HTTPServer`). Use MixedCaps for Go identifiers, not underscores. Export only identifiers that form a needed public API.
-- Keep packages and functions focused. Prefer the zero value when it is useful and valid. Use the standard library before adding a dependency; add one only when it materially reduces complexity or provides required behavior.
+- Keep packages and functions focused. Prefer the zero value when it is valid and intentional. Use the standard library before adding a dependency; add one only when it materially reduces complexity or provides required behavior.
 - Handle each error once. Return it to a caller that can act, or add context with `%w` when callers need `errors.Is`/`errors.As`; do not log and then return the same error unless both actions are deliberately required. Do not panic for expected input, I/O, or cancellation failures.
 - Define an interface in the package that consumes it, keep it to the methods that consumer needs, and return concrete types by default. Do not use `*interface`.
 - Put `context.Context` first in a request-scoped function signature. Do not store it in a struct, pass `nil`, or use it for optional parameters. Propagate cancellation and deadlines to downstream work.

@@ -2,7 +2,7 @@
 name: regression
 description: >-
   Check whether a change broke existing behavior by tracing affected paths and
-  comparing important flows with a known-good baseline. Use for regression
+  comparing affected flows with a known-good baseline. Use for regression
   reviews of PRs, branches, or releases; report evidence and limits.
 ---
 
@@ -19,7 +19,7 @@ Determine whether a change has caused existing behavior to fail. Focus on change
 ## Compare behavior
 
 - Prefer running the same focused checks or user flows against both the changed revision and a safe known-good baseline. Keep inputs, setup, and environment as comparable as practical; state any differences.
-- Use existing automated tests and CI as evidence, not proof by themselves. For meaningful UI/workflow behavior, exercise real interactions where available and check consequential saved state. Scripted setup is fine if identified.
+- Use existing automated tests and CI as evidence, not proof by themselves. For UI/workflow changes that affect user-visible behavior, exercise real interactions where available and check consequential saved state. Scripted setup is fine if identified.
 - Use safe, synthetic data. Avoid production mutations and external side effects unless explicitly requested. Use screenshots or video only when they materially strengthen evidence; protect private data.
 - If a baseline cannot be tested, distinguish a confirmed regression from a suspected risk or a new-code bug. Reproduction on the changed revision alone does not establish that behavior used to work.
 - Do not fix findings unless asked. For one reported symptom, use `repro`; for general changed-behavior validation without a baseline comparison, use `verify`.

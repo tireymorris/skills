@@ -25,18 +25,18 @@ These are a paraphrased adaptation of Mirza Fahad's Embedded C Style Guide. Appl
 
 ### Readability and control flow
 
-- Keep lines at the repository's configured width (80 columns is a reasonable default); use spaces rather than tabs and keep indentation consistent.
-- Always brace conditional and loop bodies, including single statements. Make precedence explicit with parentheses when a reader could misread it; keep `&&`/`||` conditions easy to scan.
+- Keep lines at the repository's configured width (80 columns by default when no convention exists); use spaces rather than tabs and keep indentation consistent.
+- Always brace conditional and loop bodies, including single statements. Make precedence explicit with parentheses when precedence could be misread; keep `&&`/`||` conditions easy to scan.
 - Keep control flow shallow. Avoid assignments in conditions, unexplained fallthrough, magic loop limits, and empty loop bodies without an explanatory comment. Use a named limit tied to the data structure. Give every `switch` a deliberate `default`; scope case-local declarations with braces and document intentional fallthrough.
-- Prefer direct control flow. Avoid `goto` or `continue` when they make reasoning harder, but don't prohibit a construct if it clearly simplifies error cleanup or loop logic.
+- Prefer direct control flow. Avoid `goto` or `continue` when they make reasoning harder, but allow a construct when it simplifies error cleanup or loop logic.
 - Initialize locals before reading them. Declare them near first use, one declaration per line; initialize an unused pointer to `NULL`. Static-storage objects are zero-initialized by C, but explicit initializers may still document intent or satisfy project rules.
 
 ### Functions, names, and comments
 
 - Give functions one clear responsibility. Use `const` for pointee data a function does not modify. Prefer an ordinary function (or `static inline` where appropriate) over a function-like macro.
-- Give module-private functions and objects internal linkage with `static`; keep public APIs small. Module-prefixed public names and descriptive `snake_case` names are useful conventions, but retain the project's established naming scheme.
-- Name task/thread entry points and ISRs distinctly if the RTOS or platform convention benefits from it. Keep ISR implementation and registration appropriate to the target.
-- Document public contracts, units, ownership, side effects, hardware assumptions, and non-obvious reasons near the relevant declaration/code. Comments should explain why, not merely restate how. Remove dead commented-out code; use the project's TODO/WARNING markers consistently.
+- Give module-private functions and objects internal linkage with `static`; keep public APIs small. Module-prefixed public names and descriptive `snake_case` names are common conventions; retain the project's established naming scheme.
+- Name task/thread entry points and ISRs distinctly when the RTOS or platform convention requires or benefits from it. Keep ISR implementation and registration appropriate to the target.
+- Document public contracts, units, ownership, side effects, hardware assumptions, and non-obvious reasons near the relevant declaration/code. Comments should explain why, not restate how. Remove dead commented-out code; use the project's TODO/WARNING markers consistently.
 
 ### Modules and headers
 

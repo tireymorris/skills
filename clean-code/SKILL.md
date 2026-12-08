@@ -10,10 +10,10 @@ description: >-
 Follow the task contract and deliberate local conventions first; use language/framework guidance next. Optimize for comprehension and low change amplification.
 
 - **Make intent visible:** use domain-specific names, direct control flow, cohesive modules, and comments that explain why—not what the next line does.
-- **Choose useful abstractions:** group behavior around clear contracts/invariants; hide implementation details callers don't need. Deduplicate shared rules, not merely similar-looking code. Avoid speculative layers and line-count rules.
+- **Choose abstractions by contract:** group behavior around clear contracts/invariants; hide implementation details callers don't need. Deduplicate shared rules, not only similar-looking code. Avoid speculative layers and line-count rules.
 - **Localize knowledge and changes:** keep decisions near the data/invariants they depend on; make dependencies, ownership, mutation, and side effects explicit. Validate/translate external data at boundaries.
 - **Preserve behavior deliberately:** account for defaults, ordering, guards, failures, and side effects. Handle errors where there is context to recover or add information; don't silently discard them.
-- **Verify contracts:** test observable results/state/effects at the cheapest useful layer. Avoid tests coupled to private structure or duplicative coverage. For refactors, establish behavior and keep changes focused.
+- **Verify contracts:** test observable results/state/effects at the lowest layer that exercises the contract. Avoid tests coupled to private structure or duplicative coverage. For refactors, establish behavior and keep changes focused.
 
 Review priority: consequential correctness risks first; then design issues that materially increase cognitive load or change risk. Distinguish required fixes from preferences and honor local conventions.
 

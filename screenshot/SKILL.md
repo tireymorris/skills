@@ -1,6 +1,6 @@
 ---
 name: screenshot
-description: Capture useful, privacy-safe screenshots for debugging, reproduction, review, or testing; use when visual evidence helps.
+description: Capture privacy-safe screenshots for debugging, reproduction, review, or testing when visual evidence is needed.
 ---
 
 # Screenshot evidence
@@ -9,7 +9,7 @@ Use this skill when a screenshot would make a UI state, bug, or visual change ea
 
 ## Capture procedure
 
-1. Identify the UI and existing test/browser driver. Prefer the project's established capture path; do not install or add a new dependency just to take one screenshot.
+1. Identify the UI and existing test/browser driver. Prefer the project's established capture path; do not install or add a new dependency only to take one screenshot.
 2. Select the path:
    - **TravelJoy Rails:** follow `.claude/skills/screenshot-feature` and its temporary RSpec/Capybara + Cuprite/Ferrum flow.
    - **Playwright:** use `page.screenshot()` in the existing test/browser context. Use `fullPage: true` only if content outside the viewport is relevant.

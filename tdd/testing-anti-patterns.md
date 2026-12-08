@@ -30,11 +30,11 @@ test('renders sidebar', () => {
 ```
 
 **Why this is wrong:**
-- You're verifying the mock works, not that the component works
-- Test passes when mock is present, fails when it's not
-- Tells you nothing about real behavior
+- The assertion verifies mock presence, not component behavior.
+- The test passes when the mock is present and fails when it is absent.
+- It provides no evidence about real behavior.
 
-**your human partner's correction:** "Are we testing the behavior of a mock?"
+**Check:** "Is this asserting real component behavior or mock existence?"
 
 **The fix:**
 ```typescript
@@ -52,9 +52,9 @@ test('renders sidebar', () => {
 
 ```
 BEFORE asserting on any mock element:
-  Ask: "Am I testing real component behavior or just mock existence?"
+  Ask: "Does this assert real component behavior or mock existence?"
 
-  IF testing mock existence:
+  IF mock existence:
     STOP - Delete the assertion or unmock the component
 
   Test real behavior instead
@@ -132,9 +132,9 @@ test('detects duplicate server', () => {
 ```
 
 **Why this is wrong:**
-- Mocked method had side effect test depended on (writing config)
-- Over-mocking to "be safe" breaks actual behavior
-- Test passes for wrong reason or fails mysteriously
+- The mocked method had a side effect the test depended on (writing config).
+- Over-mocking removes behavior required by the test.
+- The test passes or fails for the wrong reason.
 
 **The fix:**
 ```typescript
@@ -165,7 +165,7 @@ BEFORE mocking any method:
 
   IF unsure what test depends on:
     Run test with real implementation FIRST
-    Observe what actually needs to happen
+    Observe required behavior
     THEN add minimal mocking at the right level
 
   Red flags:
@@ -189,12 +189,12 @@ const mockResponse = {
 ```
 
 **Why this is wrong:**
-- **Partial mocks hide structural assumptions** - You only mocked fields you know about
-- **Downstream code may depend on fields you didn't include** - Silent failures
-- **Tests pass but integration fails** - Mock incomplete, real API complete
-- **False confidence** - Test proves nothing about real behavior
+- **Partial mocks hide structural assumptions** - The mock includes only selected fields.
+- **Downstream code may depend on omitted fields** - Failures can be silent or misleading.
+- **Tests pass but integration fails** - The mock is incomplete relative to the real API.
+- **False confidence** - The test provides limited evidence about real behavior.
 
-**The Iron Rule:** Mock the COMPLETE data structure as it exists in reality, not just fields your immediate test uses.
+**Rule:** Mirror the complete data structure used by the real API, not only fields referenced by the immediate test.
 
 **The fix:**
 ```typescript
@@ -252,23 +252,23 @@ TDD cycle:
 
 **Warning signs:**
 - Mock setup longer than test logic
-- Mocking everything to make test pass
+- Mocking most dependencies to force a pass
 - Mocks missing methods real components have
 - Test breaks when mock changes
 
-**your human partner's question:** "Do we need to be using a mock here?"
+**Check:** "Is a mock necessary here?"
 
-**Consider:** Integration tests with real components often simpler than complex mocks
+**Consider:** Integration tests with real components can be simpler than complex mocks.
 
 ## TDD Prevents These Anti-Patterns
 
 **Why TDD helps:**
-1. **Write test first** → Forces you to think about what you're actually testing
-2. **Watch it fail** → Confirms test tests real behavior, not mocks
-3. **Minimal implementation** → No test-only methods creep in
-4. **Real dependencies** → You see what the test actually needs before mocking
+1. **Write test first** - defines the behavior under test.
+2. **Watch it fail** - confirms the test fails for the expected behavior gap, not mock wiring.
+3. **Minimal implementation** - reduces pressure for test-only production methods.
+4. **Real dependencies** - shows required dependencies before mocking.
 
-**If you're testing mock behavior, you violated TDD** - you added mocks without watching test fail against real code first.
+**If a test asserts mock behavior, TDD was bypassed** - mocks were added before observing failure against real code.
 
 ## Quick Reference
 
@@ -287,8 +287,8 @@ TDD cycle:
 - Methods only called in test files
 - Mock setup is >50% of test
 - Test fails when you remove mock
-- Can't explain why mock is needed
-- Mocking "just to be safe"
+- Mock necessity cannot be explained
+- Mocking without a demonstrated need
 
 ## The Bottom Line
 

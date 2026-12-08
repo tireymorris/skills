@@ -15,7 +15,7 @@ Use this workflow to find defects in existing behavior, not to increase coverage
 2. Add exactly one focused test that exercises the hypothesis through the public behavior. Run that test alone.
 3. Classify the result:
    - **Fails on the suspected behavior:** confirm the failure is an assertion about product behavior, not compilation, fixture setup, or a mistaken expectation. Keep the test, make the smallest fix, and rerun it plus the narrow regression suite.
-   - **Passes:** this probe found no defect. Remove it unless it records an important, previously undocumented contract; if retained, make the contract explicit in the test name/assertion.
+   - **Passes:** this probe found no defect. Remove it unless it records a previously undocumented contract worth preserving; if retained, make the contract explicit in the test name/assertion.
    - **Invalid test/setup:** correct the test or discard it; do not count it as evidence either way.
 4. After each probe, update the next hypothesis from what the code and result show. Do not batch probes or refactor unrelated code.
 5. Stop after three consecutive valid probes find no defect, when the high-risk boundaries are covered, or when the next hypothesis is speculative or requires unsafe access. Report which stopping condition applied.

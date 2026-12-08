@@ -34,12 +34,12 @@ Read a remote file without checkout:
 ```sh
 gh api 'repos/OWNER/REPO/contents/path?ref=branch' --jq -r '.content' | base64 -d
 ```
-Use GitHub's rendered user-attachment URLs for inline PR images; don't invent URLs or create releases, image-only commits, or branches just to host screenshots. Capture locally and ask the user to upload via GitHub UI, or omit inline media.
+Use GitHub's rendered user-attachment URLs for inline PR images; don't invent URLs or create releases, image-only commits, or branches only to host screenshots. Capture locally and ask the user to upload via GitHub UI, or omit inline media.
 
 ## Safe GitHub workflow
 
 - Fetch and verify the actual base before describing what will merge.
 - Use `--force-with-lease`, not blind `--force`; update only the requested branch(es).
-- Verify metadata mutations actually applied; don't suppress API errors.
+- Verify that metadata mutations were applied; do not suppress API errors.
 - Large recursive tree/API reads can be expensive; request only what is needed.
 - GitHub operations require network and auth. Report limitations rather than implying success.
