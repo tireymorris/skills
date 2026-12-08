@@ -62,7 +62,7 @@ No unrelated behavior changes.
 
 - Language/library guides (e.g., `/c-style-guide`, `/clay`) when that technology is involved.
 - `/screenshot`/`/video` only when visual state, timing, animation, or multi-step behavior benefits from evidence; the task skill decides what to test.
-- Tool skills (`/gh-cli`, `/commit`) for those operations.
+- Tool skills (`/gh-cli`, `/commit`, `/create-pr`) for those operations.
 - `/rewrite` to condense skills, docs, or other long prose.
 - Don't push, publish, or make external changes unless asked.
 

@@ -27,6 +27,8 @@ gh api repos/OWNER/REPO/pulls/N/files --jq '.[].filename'
 
 ## Create a PR
 
+For PR body content, follow `/create-pr`.
+
 1. Review status, diff, and commits.
 2. Follow the repo's PR template.
 3. Write the body to a short temp file for `--body-file`.
