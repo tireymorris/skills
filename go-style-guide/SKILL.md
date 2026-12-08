@@ -5,19 +5,77 @@ description: Use when writing or reviewing Go; emphasizes idiomatic tools, simpl
 
 # Go style guide
 
-Follow the repository's Go version, package layout, and local conventions. If none exist, use the defaults below. Run `gofmt` on changed Go files and test the affected package (`go test ./path/to/package`); run `go vet ./path/to/package` when available.
+The repo's Go version, package layout, and conventions take precedence; otherwise use these defaults.
 
-## Defaults
+After changes:
 
-- Use short, lowercase package names without underscores; avoid package-name repetition in exported identifiers (for example, `http.Server`, not `http.HTTPServer`). Use MixedCaps for Go identifiers, not underscores. Export only identifiers that form a needed public API.
-- Keep packages and functions focused. Prefer the zero value when it is valid and intentional. Use the standard library before adding a dependency; add one only when it materially reduces complexity or provides required behavior.
-- Handle each error once. Return it to a caller that can act, or add context with `%w` when callers need `errors.Is`/`errors.As`; do not log and then return the same error unless both actions are deliberately required. Do not panic for expected input, I/O, or cancellation failures.
-- Define an interface in the package that consumes it, keep it to the methods that consumer needs, and return concrete types by default. Do not use `*interface`.
-- Put `context.Context` first in a request-scoped function signature. Do not store it in a struct, pass `nil`, or use it for optional parameters. Propagate cancellation and deadlines to downstream work.
-- For every goroutine, identify its owner, termination condition, cancellation path, and how errors/results are collected. Do not start fire-and-forget goroutines unless their lifetime is intentionally process-wide and documented. Protect shared mutable state with a clear synchronization strategy.
-- Treat slices and maps as references to mutable storage. Copy them when crossing an API boundary that promises isolation; otherwise document shared mutation. Use `defer` immediately after successful acquisition of a resource that must be released.
-- Prefer table-driven tests when the same behavior has several input/output cases; use subtests with descriptive names. Test externally observable behavior rather than private implementation details.
+- `gofmt` changed files
+- `go test ./path/to/package`
+- `go vet ./path/to/package` when available
+
+## Naming
+
+- Package names: short, lowercase, no underscores.
+- Don't repeat the package name in exported identifiers (`http.Server`, not `http.HTTPServer`).
+- MixedCaps, not underscores.
+- Export only identifiers needed for the public API.
+
+## Design
+
+- Keep packages and functions focused.
+- Use the zero value when valid and intentional.
+- Standard library first; add a dependency only when it materially reduces complexity or provides required behavior.
+
+## Errors
+
+- Handle each error once:
+  - return it to a caller that can act, or
+  - wrap with `%w` when callers need `errors.Is`/`errors.As`.
+- Don't log and return the same error unless both are deliberately required.
+- Don't panic for expected input, I/O, or cancellation failures.
+
+## Interfaces
+
+- Define in the consuming package, with only the methods it needs.
+- Return concrete types by default.
+- Never use `*interface`.
+
+## Context
+
+- First parameter in request-scoped functions.
+- Never store it in a struct, pass `nil`, or use it for optional parameters.
+- Propagate cancellation and deadlines downstream.
+
+## Concurrency
+
+- For every goroutine, define:
+  - owner
+  - termination condition
+  - cancellation path
+  - error/result collection
+- No fire-and-forget goroutines unless intentionally process-wide and documented.
+- Protect shared mutable state with a clear synchronization strategy.
+
+## Data and resources
+
+- Slices and maps reference mutable storage:
+  - copy at API boundaries that promise isolation
+  - otherwise document shared mutation
+- `defer` the release immediately after successful acquisition.
+
+## Tests
+
+- Table-driven tests for multiple input/output cases of one behavior; descriptive subtest names.
+- Test observable behavior, not private implementation.
 
 ## Review checklist
 
-Check formatting, package and exported names, each error path, context cancellation, goroutine shutdown, shared slice/map mutation, and resource cleanup. Use `staticcheck` only if the repository already has it or the user requests it.
+- formatting
+- package and exported names
+- every error path
+- context cancellation
+- goroutine shutdown
+- shared slice/map mutation
+- resource cleanup
+
+Use `staticcheck` only if the repo already has it or the user requests it.

@@ -8,22 +8,58 @@ description: >-
 
 # Regression check
 
-Determine whether a change has caused existing behavior to fail. Focus on changed code and the paths it can affect; this is not a general code review, a single-bug reproduction, or a request to fix issues.
+Determine whether a change broke existing behavior.
+
+- Scope: changed code and the paths it affects.
+- Not: general code review, single-bug reproduction, or fixing.
 
 ## Map the change
 
-1. Inspect the diff, stated intent, relevant CI, and target branch. Establish the baseline commit and changed revision when possible. Do not merge, rebase, reset, or alter the checkout without authorization.
-2. Trace the changed entry points through important callers, data transformations, state transitions, and user-visible or external boundaries. Read relevant tests and contracts; use a small, bounded code map rather than cataloging the whole repository.
-3. Identify existing behavior most at risk: directly changed behavior, adjacent callers/consumers, persisted state, compatibility, and high-impact edge cases. Prioritize a few representative flows and state what you are not covering.
+1. Inspect the diff, stated intent, relevant CI, and target branch.
+2. Establish the baseline commit and changed revision when possible.
+3. Don't merge, rebase, reset, or alter the checkout without authorization.
+4. Trace changed entry points through callers, data transformations, state transitions, and user-visible/external boundaries.
+5. Read relevant tests and contracts. Keep the code map small and bounded.
+6. Identify at-risk behavior:
+   - directly changed behavior
+   - adjacent callers/consumers
+   - persisted state
+   - compatibility
+   - high-impact edge cases
+7. Prioritize a few representative flows; state what's not covered.
 
 ## Compare behavior
 
-- Prefer running the same focused checks or user flows against both the changed revision and a safe known-good baseline. Keep inputs, setup, and environment as comparable as practical; state any differences.
-- Use existing automated tests and CI as evidence, not proof by themselves. For UI/workflow changes that affect user-visible behavior, exercise real interactions where available and check consequential saved state. Scripted setup is fine if identified.
-- Use safe, synthetic data. Avoid production mutations and external side effects unless explicitly requested. Use screenshots or video only when they materially strengthen evidence; protect private data.
-- If a baseline cannot be tested, distinguish a confirmed regression from a suspected risk or a new-code bug. Reproduction on the changed revision alone does not establish that behavior used to work.
-- Do not fix findings unless asked. For one reported symptom, use `repro`; for general changed-behavior validation without a baseline comparison, use `verify`.
+- Run the same focused checks/flows on the changed revision and a safe known-good baseline.
+  - Keep inputs, setup, and environment comparable.
+  - State any differences.
+- Tests and CI are evidence, not proof.
+- UI/workflow changes: use real interactions where available and check consequential saved state. Scripted setup is fine if identified.
+- Use safe synthetic data. No production mutations or external side effects unless requested.
+- Screenshots/video only when they strengthen evidence; protect private data.
+- Without a testable baseline, distinguish confirmed regression vs. suspected risk vs. new-code bug. Reproducing on the changed revision alone doesn't prove it used to work.
+- Don't fix findings unless asked.
+- Related skills:
+  - `repro`: one reported symptom
+  - `verify`: changed-behavior validation without baseline comparison
 
 ## Report
 
-Lead with a calibrated result: **regression found**, **no regression observed in tested scope**, or **inconclusive**. For each finding, include severity, affected behavior, concise reproduction steps, expected vs actual, baseline and changed-revision evidence, and whether it is confirmed or suspected. Summarize flows/checks covered, gaps, environment differences, and cleanup. Never claim that there are no regressions without describing the evidence and its limits.
+Lead with one result:
+
+- **regression found**
+- **no regression observed in tested scope**
+- **inconclusive**
+
+Per finding:
+
+- severity
+- affected behavior
+- reproduction steps
+- expected vs. actual
+- baseline and changed-revision evidence
+- confirmed or suspected
+
+Summary: flows/checks covered, gaps, environment differences, cleanup.
+
+Never claim no regressions without describing the evidence and its limits.

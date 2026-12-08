@@ -7,17 +7,44 @@ description: >-
 
 # Red-spec hunt
 
-Use this workflow to find defects in existing behavior, not to increase coverage for its own sake. For a known change or reported bug, use `tdd` or `repro` instead.
+Find defects in existing behavior, not coverage for its own sake.
+
+- Known change: use `tdd`.
+- Reported bug: use `repro`.
 
 ## Probe loop
 
-1. Read the behavior's implementation and existing tests. Choose one plausible, user-visible failure hypothesis grounded in that code (for example: empty input, boundary size, malformed encoding, duplicate/order variation, or partial data). State the expected contract before writing the test.
-2. Add exactly one focused test that exercises the hypothesis through the public behavior. Run that test alone.
-3. Classify the result:
-   - **Fails on the suspected behavior:** confirm the failure is an assertion about product behavior, not compilation, fixture setup, or a mistaken expectation. Keep the test, make the smallest fix, and rerun it plus the narrow regression suite.
-   - **Passes:** this probe found no defect. Remove it unless it records a previously undocumented contract worth preserving; if retained, make the contract explicit in the test name/assertion.
-   - **Invalid test/setup:** correct the test or discard it; do not count it as evidence either way.
-4. After each probe, update the next hypothesis from what the code and result show. Do not batch probes or refactor unrelated code.
-5. Stop after three consecutive valid probes find no defect, when the high-risk boundaries are covered, or when the next hypothesis is speculative or requires unsafe access. Report which stopping condition applied.
+1. Read the implementation and existing tests.
+2. Choose one plausible, user-visible failure hypothesis grounded in the code, e.g.:
+   - empty input
+   - boundary size
+   - malformed encoding
+   - duplicate/order variation
+   - partial data
+3. State the expected contract before writing the test.
+4. Add exactly one focused test through public behavior; run it alone.
+5. Classify the result:
+   - **Fails on the suspected behavior:** confirm it's a product-behavior assertion failure, not compilation, fixture setup, or a wrong expectation. Keep the test, make the smallest fix, rerun it plus the narrow regression suite.
+   - **Passes:** no defect. Delete the test unless it records a previously undocumented contract; if kept, make the contract explicit in its name/assertion.
+   - **Invalid test/setup:** fix or discard; not evidence either way.
+6. Derive the next hypothesis from the code and result.
+   - Don't batch probes.
+   - Don't refactor unrelated code.
 
-A real finding requires a reproducible behavior failure. Keep the final diff to confirmed fixes and focused regression tests, plus deliberately retained contract tests. Report probes run, findings fixed, checks passed, and important untested areas.
+## Stop when
+
+- three consecutive valid probes find no defect,
+- high-risk boundaries are covered, or
+- the next hypothesis is speculative or requires unsafe access.
+
+Report which condition applied.
+
+## Output
+
+- A real finding requires a reproducible behavior failure.
+- Final diff: confirmed fixes, focused regression tests, deliberately retained contract tests.
+- Report:
+  - probes run
+  - findings fixed
+  - checks passed
+  - important untested areas

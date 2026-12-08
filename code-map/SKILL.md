@@ -8,22 +8,38 @@ description: >-
 
 # Code map
 
-Use this for orientation, not a review or implementation. Do not modify files or run broad tests unless asked.
+For orientation only; not review or implementation. Unless asked:
+
+- Don't modify files.
+- Don't run broad tests.
 
 ## Investigation
 
-1. Define the scope from the named feature, directory, or subsystem. If unclear, choose the smallest boundary that covers the requested flow, state it in the answer, and follow only its direct callers/callees as needed.
-2. Find the entry point, then trace the main control/data path to its output or external boundary. Read implementation and relevant tests; filenames alone are not evidence.
-3. Select at most 5 files that explain the flow (entry point, core logic, data/model boundary, integration boundary, primary test). Cite code claims as `path:line` and test claims with the test path/name.
-4. Separate confirmed behavior from inference. Name missing evidence or unresolved boundaries instead of guessing. Stop once a reader can navigate the main flow; omit helper inventories and unrelated architecture.
+1. Scope to the named feature, directory, or subsystem.
+   - If unclear, pick the smallest boundary covering the requested flow and state it.
+   - Follow only direct callers/callees as needed.
+2. Find the entry point; trace the main control/data path to its output or external boundary.
+3. Read implementation and relevant tests; filenames alone aren't evidence.
+4. Select ≤5 files that explain the flow:
+   - entry point
+   - core logic
+   - data/model boundary
+   - integration boundary
+   - primary test
+5. Cite code claims as `path:line`; cite test claims by test path/name.
+6. Separate confirmed behavior from inference. Name missing evidence or unresolved boundaries instead of guessing.
+7. Stop once a reader can navigate the main flow. Omit helper inventories and unrelated architecture.
 
 ## Answer format
 
-Aim for 100–180 words, using only sections that apply:
+100–180 words; include only applicable sections:
 
-- **Purpose and scope:** one sentence, including the boundary chosen.
-- **Flow:** `entry → key transformation(s) → result/boundary`.
+- **Purpose and scope:** one sentence, including the chosen boundary.
+- **Flow:** `entry → key transformation(s) → result/boundary`
 - **Key files:** 3–5 paths with one-line roles.
-- **Contract/gotcha and tests:** state the primary invariant and the most directly related test location, or say no direct test was found.
+- **Contract/gotcha and tests:** primary invariant and the most directly related test location, or "no direct test found."
 
-Include `path:line` citations for factual code claims. Do not imply the map is exhaustive.
+Rules:
+
+- `path:line` citations for factual code claims.
+- Don't imply the map is exhaustive.

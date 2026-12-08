@@ -7,12 +7,32 @@ description: >-
 
 # TypeScript style guide
 
-Follow project conventions. Prefer strict checking (`strict: true` for new projects), formatting, and TS-aware linting.
+Project conventions take precedence.
 
-- Avoid casual `any`; use `unknown` at uncertain boundaries and narrow it. Types are erased: validate API, JSON, env, file, and user input at runtime.
-- Let locals infer; annotate public contracts and ambiguous values. Prefer readable types over type-level cleverness.
-- Model mutually exclusive states with discriminated unions; use exhaustive switches when every case matters. Keep assertions and `!` rare and local to proven invariants.
-- Prefer small functions, explicit inputs/outputs, and immutable transformations when clearer. A loop or local mutation is fine when simpler.
-- Treat caught values as `unknown`; handle async failures and avoid unhandled fire-and-forget promises. Use result unions for expected failures and exceptions for exceptional ones.
+Tooling: strict checking (`strict: true` for new projects), a formatter, and TS-aware linting.
 
-Review types against runtime invariants, async/error behavior, and whether abstraction improves readability.
+## Types
+
+- No casual `any`; use `unknown` at uncertain boundaries and narrow it.
+- Types are erased: validate API, JSON, env, file, and user input at runtime.
+- Let locals infer; annotate public contracts and ambiguous values.
+- Readable types over type-level cleverness.
+- Discriminated unions for mutually exclusive states; exhaustive switches when every case matters.
+- Keep assertions and `!` rare and local to proven invariants.
+
+## Code
+
+- Small functions with explicit inputs/outputs.
+- Immutable transformations when clearer; loops or local mutation when simpler.
+
+## Errors and async
+
+- Treat caught values as `unknown`.
+- Handle async failures; no unhandled fire-and-forget promises.
+- Result unions for expected failures; exceptions for exceptional ones.
+
+## Review
+
+- types vs. runtime invariants
+- async/error behavior
+- whether abstraction improves readability

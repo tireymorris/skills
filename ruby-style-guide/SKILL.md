@@ -5,18 +5,61 @@ description: Use when writing or reviewing Ruby; favors readable idioms, local m
 
 # Ruby style guide
 
-Follow the repository's Ruby version, framework, naming, formatter, and test commands. If no convention is established, use these defaults. Run the project's formatter/linter and the smallest relevant test command after changes.
+The repo's Ruby version, framework, naming, formatter, and test commands take precedence; otherwise use these defaults.
 
-## Defaults
+After changes, run the project's formatter/linter and the smallest relevant test command.
 
-- Use `snake_case` for methods, local variables, and filenames; `CamelCase` for classes/modules; and `SCREAMING_SNAKE_CASE` for constants. Use predicate suffix `?` for Boolean queries and `!` only when the method has a documented dangerous/destructive counterpart or mutating behavior that matters to callers.
-- Prefer ordinary `if`/`case` blocks for multi-step logic. Use modifier conditionals only for a short, single action. Avoid nested ternaries, semicolon-packed statements, and DSL syntax that obscures control flow.
-- Keep methods focused on one operation. Use keyword arguments when a method has multiple optional or easily confused arguments; avoid adding options that no caller needs. Use blocks and `Enumerable` when they make the transformation shorter or more explicit, not only to avoid a loop.
-- Keep mutation local and visible. Return new values when that makes ownership clearer; mutate a receiver when that is the established Ruby API (`!` naming may signal this). Avoid global state, core-class monkey patches, and metaprogramming unless there is a concrete benefit that cannot be expressed directly.
-- Raise a specific exception for exceptional failure. Rescue the narrowest expected exception at the layer that can recover, translate, or add context; do not rescue `Exception` or silently swallow errors. Use `ensure`/block APIs for cleanup when a resource must be released.
-- Use RBS or Sorbet only when the project adopts it. Keep declared types aligned with runtime behavior, and still validate external input at runtime.
-- Name tests for behavior, use the project's test framework, and prefer assertions on public behavior over method internals.
+## Naming
+
+- `snake_case`: methods, locals, filenames
+- `CamelCase`: classes/modules
+- `SCREAMING_SNAKE_CASE`: constants
+- `?` suffix: Boolean queries
+- `!` suffix: only with a dangerous/destructive counterpart or caller-relevant mutation
+
+## Control flow
+
+- `if`/`case` blocks for multi-step logic.
+- Modifier conditionals only for a short single action.
+- Avoid nested ternaries, semicolon-packed statements, and DSL syntax that obscures control flow.
+
+## Methods
+
+- One operation per method.
+- Keyword arguments for multiple optional or easily confused arguments.
+- Don't add options no caller needs.
+- Use blocks/`Enumerable` when they make a transformation shorter or more explicit, not just to avoid a loop.
+
+## Mutation
+
+- Keep mutation local and visible.
+- Return new values when that clarifies ownership.
+- Mutate the receiver when that's the established API (`!` may signal it).
+- Avoid global state, core-class monkey patches, and metaprogramming unless the benefit can't be expressed directly.
+
+## Errors
+
+- Raise specific exceptions for exceptional failures.
+- Rescue the narrowest expected exception at the layer that can recover, translate, or add context.
+- Never rescue `Exception` or silently swallow errors.
+- Use `ensure`/block APIs to release resources.
+
+## Types
+
+- Use RBS/Sorbet only if the project has adopted it; keep types aligned with runtime behavior.
+- Validate external input at runtime regardless.
+
+## Tests
+
+- Name tests for behavior; use the project's framework.
+- Assert public behavior, not method internals.
 
 ## Review checklist
 
-Check naming, method size and arguments, hidden mutation, rescue scope, resource cleanup, metaprogramming cost, and consistency with nearby code. Run the formatter/linter and focused tests used by the repository.
+- naming
+- method size and arguments
+- hidden mutation
+- rescue scope
+- resource cleanup
+- metaprogramming cost
+- consistency with nearby code

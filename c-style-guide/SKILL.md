@@ -8,48 +8,124 @@ description: >-
 
 # C style guide
 
-Follow project conventions first. Otherwise prefer simple, bounds-aware C:
+Project conventions take precedence.
 
-- Use C99+; declare near use, use designated initializers, and use `<stdint.h>` types/constants when width matters.
-- Build with `-Wall -Wextra -Werror -g`; use AddressSanitizer in local/test builds. Debug crashes with a debugger and sanitizer when available; never ship sanitizer builds.
-- Prefer the project's build system. For small projects, a single translation unit (`#include` implementation `.c` files in one source) can avoid build-system overhead; don't force it on an established multi-unit project.
-- Represent arrays as `{data, len, cap}` and bounds-check access. Represent strings as `{data, len}` slices; convert to NUL-terminated strings only at C/OS boundaries.
-- Reference resizable-array objects by index rather than raw pointers; use generation counters if deletion/reuse can stale an index.
-- Allocate by lifetime. Arenas suit task/frame-scoped data; use ordinary allocators where ownership or lifetime is not arena-shaped.
+## Core
 
-Review: widths and bounds are explicit; strings retain lengths; references and ownership remain valid; warnings, sanitizers, debugger, and relevant tests are used where available.
+- C99+:
+  - Declare variables near use.
+  - Use designated initializers.
+  - Use `<stdint.h>` types/constants when width matters.
+- Build with `-Wall -Wextra -Werror -g`.
+- Use AddressSanitizer in local/test builds; never ship sanitizer builds.
+- Debug crashes with a debugger and sanitizer when available.
+- Use the project's build system.
+  - Small projects: a single translation unit (`#include` implementation `.c` files into one source) avoids build-system overhead.
+  - Don't impose it on an established multi-unit project.
+- Arrays: `{data, len, cap}`; bounds-check access.
+- Strings: `{data, len}` slices; convert to NUL-terminated only at C/OS boundaries.
+- Reference resizable-array objects by index, not raw pointer; add generation counters if deletion/reuse can stale an index.
+- Allocate by lifetime:
+  - Arenas for task/frame-scoped data.
+  - Ordinary allocators when ownership/lifetime is not arena-shaped.
+
+Review checklist:
+
+- Widths and bounds explicit
+- Strings carry lengths
+- References and ownership valid
+- Warnings, sanitizers, debugger, and relevant tests used where available
 
 ## Embedded C conventions
 
-These are a paraphrased adaptation of Mirza Fahad's Embedded C Style Guide. Apply them when they fit the repository and target; project formatting and platform requirements take precedence.
+Adapted from Mirza Fahad's Embedded C Style Guide. Apply when they fit the repo and target; project formatting and platform requirements take precedence.
 
-### Readability and control flow
+### Formatting and control flow
 
-- Keep lines at the repository's configured width (80 columns by default when no convention exists); use spaces rather than tabs and keep indentation consistent.
-- Always brace conditional and loop bodies, including single statements. Make precedence explicit with parentheses when precedence could be misread; keep `&&`/`||` conditions easy to scan.
-- Keep control flow shallow. Avoid assignments in conditions, unexplained fallthrough, magic loop limits, and empty loop bodies without an explanatory comment. Use a named limit tied to the data structure. Give every `switch` a deliberate `default`; scope case-local declarations with braces and document intentional fallthrough.
-- Prefer direct control flow. Avoid `goto` or `continue` when they make reasoning harder, but allow a construct when it simplifies error cleanup or loop logic.
-- Initialize locals before reading them. Declare them near first use, one declaration per line; initialize an unused pointer to `NULL`. Static-storage objects are zero-initialized by C, but explicit initializers may still document intent or satisfy project rules.
+- Line width: repo setting, else 80 columns.
+- Spaces, not tabs; consistent indentation.
+- Brace all conditional and loop bodies, including single statements.
+- Parenthesize where precedence could be misread.
+- Keep control flow shallow.
+- Avoid:
+  - assignments in conditions
+  - undocumented fallthrough
+  - magic loop limits (use a named limit tied to the data structure)
+  - empty loop bodies without a comment
+- `switch`:
+  - always include a deliberate `default`
+  - brace case-local declarations
+  - document intentional fallthrough
+- Use `goto`/`continue` only when they simplify error cleanup or loop logic.
+- Locals:
+  - initialize before reading
+  - declare near first use, one per line
+  - initialize unused pointers to `NULL`
+- Static-storage objects are zero-initialized; explicit initializers may still document intent or satisfy project rules.
 
-### Functions, names, and comments
+### Functions, names, comments
 
-- Give functions one clear responsibility. Use `const` for pointee data a function does not modify. Prefer an ordinary function (or `static inline` where appropriate) over a function-like macro.
-- Give module-private functions and objects internal linkage with `static`; keep public APIs small. Module-prefixed public names and descriptive `snake_case` names are common conventions; retain the project's established naming scheme.
-- Name task/thread entry points and ISRs distinctly when the RTOS or platform convention requires or benefits from it. Keep ISR implementation and registration appropriate to the target.
-- Document public contracts, units, ownership, side effects, hardware assumptions, and non-obvious reasons near the relevant declaration/code. Comments should explain why, not restate how. Remove dead commented-out code; use the project's TODO/WARNING markers consistently.
+- One responsibility per function.
+- `const` for pointee data a function does not modify.
+- Prefer functions (or `static inline`) over function-like macros.
+- `static` for module-private functions/objects; keep public APIs small.
+- Keep the project's naming scheme; common conventions are module-prefixed public names and `snake_case`.
+- Name task/thread entry points and ISRs distinctly when the RTOS/platform requires or benefits from it.
+- Keep ISR implementation and registration target-appropriate.
+- Document near the declaration: public contracts, units, ownership, side effects, hardware assumptions, non-obvious reasons.
+- Comments explain why, not how.
+- Delete commented-out code.
+- Use the project's TODO/WARNING markers consistently.
 
 ### Modules and headers
 
-- Keep one module interface header paired with its implementation when that matches project structure. Include the paired header from its `.c` file so the compiler checks declarations against definitions.
-- Give headers include guards (or the project's equivalent). Expose only declarations needed by clients; do not allocate storage in headers, and avoid public headers depending on private headers. Use angle brackets for system headers and quotes for project headers.
-- Keep source files self-contained: don't include `.c` files, avoid unused or absolute-path includes, and keep implementation details private. For headers intended to be included from C++, wrap public declarations in `extern "C"` guards when required.
+- Pair one interface header with its implementation when that matches project structure.
+- Include the paired header from its `.c` file so the compiler checks declarations against definitions.
+- Headers:
+  - include guards (or project equivalent)
+  - only declarations clients need
+  - no storage allocation
+  - public headers don't depend on private headers
+  - `<>` for system headers, `""` for project headers
+  - `extern "C"` guards when included from C++
+- Source files:
+  - self-contained
+  - no `.c` includes
+  - no unused or absolute-path includes
+  - implementation details private
 
-### Types, constants, and hardware data
+### Types, constants, hardware data
 
-- Use `<stdint.h>` fixed-width integers when the protocol, register, file format, or arithmetic requires a specific width. Use `size_t` for object sizes and lengths, `char` for character data, and `bool` for Boolean state. Avoid mixing signed and unsigned values without an explicit, range-safe conversion; use unsigned types for bit masks and bitwise register operations.
-- Prefer `const` objects or enums for typed constants where suitable. If a macro is necessary, use uppercase names and parenthesize its body and each parameter; avoid repeated parameter evaluation and multi-statement macros unless wrapped safely. Do not rely on `const` as a drop-in replacement for every macro (for example, array bounds or preprocessor conditions may require macros).
-- Use floating point only when the target and precision requirements justify it. Check for non-finite results when relevant and avoid exact equality tests. `float32_t`/`float64_t` are not standard C99 types; use project-defined types or standard `float`/`double` deliberately.
-- Treat struct layout, padding, alignment, endianness, and bit-field ordering as ABI/compiler/target-dependent. For memory-mapped registers or wire formats, verify layout with target documentation, compiler guarantees, and compile-time checks; do not assume packing or bit-field layout is portable.
-- Use `volatile` for memory-mapped I/O or values that must be observably accessed under the platform's rules. It does **not** make accesses atomic or provide thread synchronization; use the platform's atomics, critical sections, or synchronization primitives for shared state.
+- Fixed-width `<stdint.h>` types when a protocol, register, file format, or arithmetic requires a width.
+- `size_t` for sizes/lengths; `char` for characters; `bool` for Boolean state.
+- No mixed signed/unsigned without an explicit, range-safe conversion.
+- Unsigned types for bit masks and register bit operations.
+- Prefer `const` objects or enums for typed constants.
+- Macros, when required (e.g., array bounds, preprocessor conditions):
+  - uppercase names
+  - parenthesize the body and each parameter
+  - avoid repeated parameter evaluation
+  - wrap multi-statement macros safely
+- Floating point only when target and precision justify it:
+  - check for non-finite results when relevant
+  - no exact equality tests
+  - `float32_t`/`float64_t` are not standard C99; use project types or `float`/`double`
+- Struct layout, padding, alignment, endianness, and bit-field order are ABI/compiler/target-dependent. For registers or wire formats, verify with target docs, compiler guarantees, and compile-time checks.
+- `volatile` is for memory-mapped I/O or values that must be observably accessed.
+  - It is not atomic and does not synchronize.
+  - Use platform atomics, critical sections, or sync primitives for shared state.
 
-Review: also check visibility/linkage, initialization, signedness and integer promotions, macro side effects, stack/lifetime limits, ISR/task sharing, and target-specific layout assumptions. Use compiler warnings and static analysis to catch defects early. Avoid Yoda-style constant-first comparisons as a default; modern warnings and review are clearer, and the style should match the project.
+Embedded review checklist (in addition to the above):
+
+- visibility/linkage
+- initialization
+- signedness and integer promotions
+- macro side effects
+- stack/lifetime limits
+- ISR/task sharing
+- target-specific layout assumptions
+
+Also:
+
+- Use compiler warnings and static analysis.
+- Don't default to Yoda (constant-first) comparisons; match the project.

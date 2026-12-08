@@ -5,21 +5,36 @@ description: Default for behavior changes and bug fixes when an automated test c
 
 # TDD
 
-Use test-first for behavior changes and bug fixes when an automated test can express the contract. For exploratory hunting in existing behavior, use `red-spec-hunt`. Do not discard working code because its test was written after the code.
+Test-first for behavior changes and bug fixes an automated test can express.
 
-## Red–green–refactor procedure
+- Exploratory hunting in existing behavior: use `red-spec-hunt`.
+- Don't discard working code because its test came after.
 
-1. **State the contract:** identify the input/precondition and externally observable expected result. Find the existing test location and test command before adding a test.
-2. **Red:** add one focused test for that contract and run it alone. Confirm it fails because the behavior is absent or wrong. A compile error, broken fixture, or failing unrelated assertion is not a valid red result; fix the test/setup first.
-3. **Green:** make the smallest production change that satisfies the test. Do not bundle unrelated cleanup or speculative behavior.
-4. **Verify:** rerun the new test, then the narrow relevant test suite. Run formatter/linter or other checks required by the repository. Record any skipped check and why.
-5. **Refactor:** only after tests pass, improve structure without changing the contract. Rerun the same checks after refactoring.
+## Red–green–refactor
 
-## Test design and exceptions
+1. **Contract:** identify the input/precondition and externally observable expected result. Find the existing test location and command.
+2. **Red:** add one focused test; run it alone.
+   - It must fail because the behavior is absent or wrong.
+   - Compile errors, broken fixtures, or unrelated failing assertions are not valid red; fix the test/setup first.
+3. **Green:** make the smallest production change that passes. No unrelated cleanup or speculative behavior.
+4. **Verify:**
+   1. rerun the new test
+   2. run the narrow relevant suite
+   3. run the repo's required formatter/linter/checks
+   4. record skipped checks and why
+5. **Refactor:** only after green; preserve the contract; rerun the same checks.
 
-- Assert public behavior and boundary effects; avoid asserting private call sequences unless those are the contract.
-- Use real components for the behavior under test. Mock only external boundaries, and do not let a mock replace the behavior the test claims to verify.
-- Add boundary/error cases when required by the stated contract or risk; avoid unrelated coverage expansion.
-- If behavior is unclear, inspect callers/docs and ask or state the assumption before locking it into a test.
-- For generated files, configuration-only changes, or behavior with no practical automated test, use the closest static/manual check and report what it does not prove. State explicitly when work was not test-first.
-- Respect user scope and repository conventions. For test-double failure modes, consult `testing-anti-patterns.md` if present.
+## Test design
+
+- Assert public behavior and boundary effects; assert private call sequences only when they are the contract.
+- Use real components for the behavior under test; mock only external boundaries.
+- Never let a mock replace the behavior the test claims to verify.
+- Add boundary/error cases only when the contract or risk requires.
+- If behavior is unclear, inspect callers/docs, then ask or state the assumption before encoding it.
+
+## Exceptions
+
+- Generated files, config-only changes, or no practical automated test: use the closest static/manual check and report what it doesn't prove.
+- State explicitly when work wasn't test-first.
+- Respect user scope and repo conventions.
+- For test-double failure modes, see `testing-anti-patterns.md`.

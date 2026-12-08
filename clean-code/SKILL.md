@@ -7,14 +7,52 @@ description: >-
 
 # Clean code
 
-Follow the task contract and deliberate local conventions first; use language/framework guidance next. Optimize for comprehension and low change amplification.
+Precedence: task contract and local conventions → language/framework guidance → this skill.
 
-- **Make intent visible:** use domain-specific names, direct control flow, cohesive modules, and comments that explain why—not what the next line does.
-- **Choose abstractions by contract:** group behavior around clear contracts/invariants; hide implementation details callers don't need. Deduplicate shared rules, not only similar-looking code. Avoid speculative layers and line-count rules.
-- **Localize knowledge and changes:** keep decisions near the data/invariants they depend on; make dependencies, ownership, mutation, and side effects explicit. Validate/translate external data at boundaries.
-- **Preserve behavior deliberately:** account for defaults, ordering, guards, failures, and side effects. Handle errors where there is context to recover or add information; don't silently discard them.
-- **Verify contracts:** test observable results/state/effects at the lowest layer that exercises the contract. Avoid tests coupled to private structure or duplicative coverage. For refactors, establish behavior and keep changes focused.
+Goals: comprehension; low change amplification.
 
-Review priority: consequential correctness risks first; then design issues that materially increase cognitive load or change risk. Distinguish required fixes from preferences and honor local conventions.
+## Principles
 
-Warning signs to investigate—not automatic rules: scattered policy, broad interfaces, unclear ownership, repeated decisions, mixed responsibilities, or tests asserting implementation details. Prefer the smallest design that resolves the real problem; don't refactor unrelated code.
+- **Visible intent**
+  - domain-specific names
+  - direct control flow
+  - cohesive modules
+  - comments explain why, not what
+- **Abstractions by contract**
+  - group behavior around clear contracts/invariants
+  - hide details callers don't need
+  - deduplicate shared rules, not merely similar-looking code
+  - no speculative layers or line-count rules
+- **Localized knowledge**
+  - keep decisions near the data/invariants they depend on
+  - make dependencies, ownership, mutation, and side effects explicit
+  - validate/translate external data at boundaries
+- **Deliberate behavior preservation**
+  - account for defaults, ordering, guards, failures, and side effects
+  - handle errors where there's context to recover or add information
+  - never silently discard errors
+- **Verified contracts**
+  - test observable results/state/effects at the lowest layer that exercises the contract
+  - avoid tests coupled to private structure and duplicate coverage
+  - for refactors, establish behavior first and keep changes focused
+
+## Review
+
+Priority:
+
+1. Correctness risks.
+2. Design issues that increase cognitive load or change risk.
+
+- Label required fixes vs. preferences.
+- Honor local conventions.
+
+Warning signs (investigate; not automatic rules):
+
+- scattered policy
+- broad interfaces
+- unclear ownership
+- repeated decisions
+- mixed responsibilities
+- tests asserting implementation details
+
+Use the smallest design that solves the real problem. Don't refactor unrelated code.

@@ -8,17 +8,26 @@ description: >-
 
 # Clay UI in C
 
-Clay computes layout; it does not draw. Each frame, declare the whole UI tree, get a flat render-command array, and draw it with a renderer. App state (selection, open menus, keyboard focus) lives outside Clay and determines next frame's declarations.
+- Clay computes layout; it does not draw.
+- Each frame: declare the whole UI tree → get a flat render-command array → draw it with a renderer.
+- App state (selection, open menus, keyboard focus) lives outside Clay and drives the next frame's declarations.
 
-## Check the vendored API first
+## Check the vendored API
 
-Clay macros/config changed between releases. Inspect the project's `clay.h`; do not copy examples without checking the vendored API. v0.12+ uses `CLAY({ ... }) { children }`; older versions use separate config macros. `.clip` is newer than `.scroll`.
+Macros/config changed between releases. Inspect the project's `clay.h` before copying examples.
 
-## Setup and frame order
+- v0.12+: `CLAY({ ... }) { children }`
+- Older: separate config macros
+- `.clip` is newer than `.scroll`
 
-Define `CLAY_IMPLEMENTATION` in exactly one translation unit. Allocate an arena using `Clay_MinMemorySize()` (after setting any larger element limit), initialize Clay and an error handler, and register the renderer's text-measure function/fonts before layout.
+## Setup
 
-Each frame, in order:
+1. Define `CLAY_IMPLEMENTATION` in exactly one translation unit.
+2. Set any larger element limit, then allocate an arena of `Clay_MinMemorySize()`.
+3. Initialize Clay with an error handler.
+4. Register the renderer's text-measure function and fonts before layout.
+
+## Frame order
 
 ```c
 Clay_SetLayoutDimensions(window_size);
@@ -30,37 +39,76 @@ Clay_RenderCommandArray cmds = Clay_EndLayout();
 Render(cmds);
 ```
 
-Missing dimension updates breaks resize; missing pointer state breaks hover/click/scroll; missing scroll update leaves containers clipped but stationary.
+Missing step → symptom:
 
-## Layout essentials
+- dimensions → broken resize
+- pointer state → broken hover/click/scroll
+- scroll update → containers clip but don't move
 
-- `CLAY(...) { ... }` scopes children; braces are required. Components are ordinary functions; loops/conditionals are ordinary C.
-- Axes use `FIT(min,max)` (default, wrap content), `GROW(min,max)` (share remaining space), `FIXED(px)`, or `PERCENT(0..1)`. A spacer with `GROW` pushes siblings apart. Fixed children do not shrink; overflow needs a clip/scroll container.
-- Layout is nested flexbox: fit sizes derive from children, grow/shrink uses remaining space, text wraps after width is known, then positions/alignment are assigned. If size is wrong, inspect sizing constraints; if position is wrong, inspect alignment/floating attachment.
-- Use stable unique IDs for queried or stateful elements; duplicate IDs call the error handler. Use `CLAY_IDI("Item", i)` for repeated rows.
-- Hoist repeated config to `static const` structs. Colors use 0–255 RGBA; padding/alignment are plain structs/macros.
+## Layout
 
-## Text, scroll, and floating UI
+- `CLAY(...) { ... }` scopes children; braces are required.
+- Components are ordinary functions; loops/conditionals are ordinary C.
+- Axis sizing:
+  - `FIT(min,max)`: default; wraps content
+  - `GROW(min,max)`: shares remaining space; a `GROW` spacer pushes siblings apart
+  - `FIXED(px)`: does not shrink
+  - `PERCENT(0..1)`
+- Overflow requires a clip/scroll container.
+- Layout is nested flexbox, resolved in order:
+  1. fit sizes from children
+  2. grow/shrink into remaining space
+  3. text wraps once width is known
+  4. positions/alignment assigned
+- Wrong size → inspect sizing constraints. Wrong position → inspect alignment/floating attachment.
+- Queried or stateful elements need stable unique IDs.
+  - Duplicates call the error handler.
+  - Use `CLAY_IDI("Item", i)` for repeated rows.
+- Hoist repeated config to `static const` structs.
+- Colors are 0–255 RGBA; padding/alignment are plain structs/macros.
 
-- `CLAY_STRING()` is for literals. Runtime strings need a `Clay_String` `{length, chars}`; Clay does not copy bytes, so storage must survive through rendering.
-- Text needs a measure function and font IDs. Without a bounded-width ancestor, long text won't wrap. Text is a leaf; wrapping changes height after width is resolved.
-- Clip/scroll containers mask children. Give scroll containers stable IDs and update pointer + wheel state each frame. `Clay_GetScrollContainerData` supports custom scrollbar/offset behavior.
-- Floating elements leave normal flow; set attachment points, offset, z-index, and optionally attach-to-element/root for menus or dialogs. They capture pointer events by default.
+## Text
 
-## Interaction and rendering
+- `CLAY_STRING()` is for literals only.
+- Runtime strings: `Clay_String {length, chars}`. Clay does not copy bytes; storage must outlive rendering.
+- Text requires a measure function and font IDs.
+- Long text wraps only under a bounded-width ancestor.
+- Text is a leaf; wrapping changes height after width resolves.
 
-- `Clay_Hovered()` and `Clay_OnHover()` belong inside the element they describe. Pointer queries use the previous completed frame's layout (one-frame latency).
-- Use `PRESSED_THIS_FRAME` for click actions; `PRESSED` fires every held frame. Pass indexes, not pointers, through `userData`, and bounds-check them.
-- Render commands are already in draw order. Handle rectangles, text, borders, images, custom commands, and push/pop scissor commands; use the project's renderer unless there is a reason to build one.
-- Toggle `Clay_SetDebugModeEnabled(true)` before guessing at computed boxes/config. Handle Clay errors (duplicate IDs, exhausted arena, missing measurer) visibly and break in debug builds.
+## Scroll and floating
 
-## Common failure checks
+- Clip/scroll containers mask children.
+- Scroll containers need stable IDs and per-frame pointer + wheel updates.
+- `Clay_GetScrollContainerData` supports custom scrollbars/offsets.
+- Floating elements:
+  - leave normal flow
+  - configure attachment points, offset, z-index, and optional attach-to element/root (menus, dialogs)
+  - capture pointer events by default
 
-- Zero/stale layout or resize: update dimensions before `BeginLayout`.
-- No hover/click/scroll: update pointer state before declaration.
-- Scroll clipping without motion: call `Clay_UpdateScrollContainers` with wheel delta/time.
-- Text overflow: constrain width; ensure runtime string memory survives render.
-- Wrong API field/macro: inspect the vendored header version.
-- Bad click behavior: act on `PRESSED_THIS_FRAME`; ensure hover handlers are inside the element.
+## Interaction
+
+- Call `Clay_Hovered()`/`Clay_OnHover()` inside the element they describe.
+- Pointer queries use the previous frame's layout (one-frame latency).
+- `PRESSED_THIS_FRAME` for click actions; `PRESSED` fires every held frame.
+- Pass indexes, not pointers, through `userData`; bounds-check them.
+
+## Rendering and debugging
+
+- Render commands are already in draw order.
+- Handle: rectangles, text, borders, images, custom commands, push/pop scissor.
+- Use the project's renderer unless there's a reason to build one.
+- Enable `Clay_SetDebugModeEnabled(true)` before guessing at computed boxes/config.
+- Surface Clay errors (duplicate IDs, exhausted arena, missing measurer) visibly; break in debug builds.
+
+## Failure checks
+
+| Symptom | Fix |
+|---|---|
+| Zero/stale layout, broken resize | Update dimensions before `BeginLayout` |
+| No hover/click/scroll | Update pointer state before declaration |
+| Scroll clips but doesn't move | Call `Clay_UpdateScrollContainers` with wheel delta/time |
+| Text overflow | Constrain width; keep runtime string memory alive through render |
+| Wrong API field/macro | Check the vendored header version |
+| Bad click behavior | Act on `PRESSED_THIS_FRAME`; put hover handlers inside the element |
 
 Also follow `c-style-guide`: one implementation unit, checked indexes, length-carrying strings, ASan/debugger when available.

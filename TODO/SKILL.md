@@ -8,22 +8,62 @@ description: >-
 
 # TODO handoff
 
-`~/TODO.md` is a one-screen snapshot of live work, not a backlog. Keep only in-flight items; delete shipped/closed work. Never put it in a work repo or include secrets.
+`~/TODO.md` is a one-screen snapshot of live work, not a backlog.
+
+- Keep only in-flight items; delete shipped/closed work.
+- Never put it in a work repo.
+- Never include secrets.
 
 ## Read
 
-At session start/catch-up (“what's in flight?”, “where did we leave off?”, PTO return, numbered TODO/PR status), read this file before relying on chat memory or project status. Verify its claims against git/GitHub, then summarize **Next** actions first.
+Triggers: session start, catch-up ("what's in flight?", "where did we leave off?"), PTO return, numbered TODO/PR status.
+
+1. Read the file before relying on chat memory or project status.
+2. Verify its claims against git/GitHub.
+3. Summarize **Next** actions first.
 
 ## Update
 
-If you read/reference it, update it in the same turn when reality changed (step completed, CI changed, push/rebase/merge/PR state changed). Verify with git/gh before writing; never infer from memory. Remove merged/closed PRs, update branch/SHA/gates/date, and don't add an unlisted live PR without asking. Skip if unrelated and never read, user says not to, or file is absent and not requested. End with `Updated TODO.`; don't repeat the file unless asked.
+Update in the same turn when you read/referenced it and reality changed (step completed, CI changed, push/rebase/merge/PR state changed).
 
-Verify as needed: `git branch --show-current`, `git status -sb`, `gh pr checks N`, `gh pr view N --json isDraft,reviewDecision,mergeable`. `mergeable` only means no conflicts. Call a PR merge-ready only when CI is green, approved, no outstanding comments, and not draft.
+- Verify with git/gh before writing; never infer from memory.
+- Remove merged/closed PRs.
+- Update branch, SHA, gates, and date.
+- Ask before adding an unlisted live PR.
+- Skip when:
+  - the work is unrelated and the file was never read
+  - the user says not to
+  - the file is absent and not requested
+- End with `Updated TODO.`; don't repeat the file unless asked.
+
+Verification commands:
+
+- `git branch --show-current`
+- `git status -sb`
+- `gh pr checks N`
+- `gh pr view N --json isDraft,reviewDecision,mergeable` (`mergeable` only means no conflicts)
+
+Merge-ready requires all of: CI green, approved, no outstanding comments, not draft.
 
 ## Format
 
-Order: header (theme/tickets, date, branch), `In flight`, `Next`, optional `Later`, optional `Notes`. Use one bullet per open PR with health dot, linked PR, stack index/title, CI and review/draft/blocker gates. `Next` contains actions, not passive waiting; omit empty sections. Keep notes to 1–2 lines; one single-source-of-truth in-flight list, no Done section.
+Section order:
 
-Health: 🟢 merge-ready, 🟡 draft/pending/review/comments, 🔴 failing. Next actions: 🔀 merge · 📤 ready · 👤 reviewer · 💬 review · 🔧 fix · 🎥 demo · ✅ ship.
+1. Header: theme/tickets, date, branch
+2. `In flight`
+3. `Next`
+4. `Later` (optional)
+5. `Notes` (optional)
 
-Related: `gh-cli` for GitHub operations; `pr-description` for PR prose.
+Rules:
+
+- `In flight`: one bullet per open PR with health dot, linked PR, stack index/title, CI, and review/draft/blocker gates. Single source of truth; no Done section.
+- `Next`: actions only, not passive waiting.
+- Omit empty sections.
+- `Notes`: 1–2 lines.
+
+Health: 🟢 merge-ready · 🟡 draft/pending/review/comments · 🔴 failing
+
+Next-action icons: 🔀 merge · 📤 ready · 👤 reviewer · 💬 review · 🔧 fix · 🎥 demo · ✅ ship
+
+Related: `gh-cli` (GitHub operations), `pr-description` (PR prose).
