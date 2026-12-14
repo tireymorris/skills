@@ -10,19 +10,25 @@ Get user authorization before pushing or creating the PR. Use `/gh-cli` for `gh`
 ## Gather
 
 1. Find the base: the repo's default branch (`master` or `main`) unless stacked. `git fetch`, then review `git diff origin/<base>...HEAD` and the commits.
-2. Classify the change:
+2. Check the change is single-purpose. If it mixes changes a reviewer would judge separately (an incidental bug fix, a side effect on another caller, an extraction, code one PR adds and the next deletes), propose splitting it into stacked PRs before creating anything.
+3. Classify the change:
    - **Bug fix**: needs red/green spec output.
    - **UI change**: needs screenshots or demos.
    - Both can apply.
-3. Follow the repo's PR template if one exists; put these sections in its matching slots.
+4. Follow the repo's PR template if one exists; put these sections in its matching slots.
 
 ## Body
 
 ### `## Summary`
 
 - First section, always.
-- As short as possible: one sentence, or a few bullets if the change has distinct parts.
-- State what changed and why. No restating the diff, file lists, or test plans.
+- One short paragraph saying what the PR accomplishes. A single-purpose PR needs no more.
+- Rely on the code to document itself. Leave out change-by-file sections, export or API tables, lists of copy or locale files, test notes, and behavior the diff already shows.
+- Do include, when they apply:
+  - the ticket, and the PR it's stacked on
+  - flag behavior (what happens with the flag off)
+  - side effects on other callers
+  - a known gap, in one line
 
 ### `## Red / Green` (bug fixes only)
 

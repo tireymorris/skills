@@ -36,6 +36,15 @@ Make text shorter and easier to scan without losing information.
 - Short headings that name the section's content.
 - Keep a sentence or paragraph where a chain of reasoning would break apart in bullets.
 
+## PR descriptions
+
+PR descriptions are the exception to "preserve all objective information": the code documents the details.
+
+- Cut the body to a short summary of what the PR accomplishes.
+- Drop sections that restate the code: change-by-file lists, export tables, copy lists, test notes, behavior the diff shows.
+- Keep the ticket, the PR it's stacked on, flag behavior, side effects on other callers, known gaps, red/green output, and demos.
+- If the summary can't stay short, the PR likely isn't single-purpose; suggest splitting it.
+
 ## Process
 
 1. Read the whole text first; note every objective item from "Preserve exactly."
