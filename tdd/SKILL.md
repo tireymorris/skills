@@ -31,6 +31,9 @@ The design comes out of the specs, not before them. If you catch yourself planni
 - The spec must survive any reasonable reimplementation. Litmus: if the internals were rewritten (different helpers, state shape, file split) with the same behavior, would it still pass? If not, it's coupled to the implementation.
 - Don't assert private functions, internal state, call sequences, CSS classes as outcomes, or translation lookups. Use literal expected values.
 - Use real components for the behavior under test; mock only external boundaries (network, time, third-party services), never the behavior the spec claims to verify.
+- Before mocking a dependency, check whether the spec relies on its side effects; if so, mock a lower level or don't mock it.
+- Give a mock the full shape of the real response, including fields consumed downstream.
+- Never add production methods only tests use; put that code in test helpers.
 - One behavior per spec, named as the behavior ("drops a package the party outgrows"), not the mechanism.
 - Add boundary/error cases only when the contract or risk requires them, each through its own red–green cycle.
 
@@ -47,4 +50,3 @@ For each cycle: the spec, why it was red (the actual failure message), and the c
 - No practical automated test (generated files, config-only, pure styling): say so up front, use the closest static/manual check, and report what it doesn't prove.
 - If any production code was written without a failing spec first, say so explicitly in the report — never present it as test-first.
 - Respect user scope and repo conventions.
-- For test-double failure modes, see `testing-anti-patterns.md`.
