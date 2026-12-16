@@ -37,6 +37,8 @@ Use `/regression` when the question is whether behavior changed vs. a known-good
 
 Report unconfirmed/speculative findings separately.
 
+To hunt and fix a whole feature area unattended, with Linear tickets and draft PRs: `/bug-hunt <area>`.
+
 ### Refactor
 
 1. `/code-map` if needed.
@@ -71,6 +73,7 @@ No unrelated behavior changes.
 | Skill | Use for |
 |---|---|
 | `/red-spec-hunt` | uncertain behavior |
+| `/bug-hunt` | autonomous find-ticket-fix loop over a feature area |
 | `/tdd` | known contract or confirmed defect |
 | `/repro` | confirming one report, without fixing |
 | `/verify` | user-impacting changed flows |
