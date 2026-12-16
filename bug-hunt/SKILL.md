@@ -4,16 +4,25 @@ description: >-
   Autonomously find and fix bugs in a given feature area: map it, probe one
   hypothesis at a time, and for each confirmed bug create a Linear ticket
   assigned to the user, fix it test-first, and open a draft PR. Use for
-  /bug-hunt <area> or "find and fix bugs in X". Use repro for one reported bug.
+  /bug-hunt <area> [--dry-run] or "find and fix bugs in X". Use repro for one reported bug.
 ---
 
 # Bug hunt
 
-`/bug-hunt <area>`: loop until a stop condition. Every confirmed bug gets a Linear ticket and a fix attempt.
+`/bug-hunt <area> [--dry-run]`: loop until a stop condition. Every confirmed bug gets a Linear ticket and a fix attempt.
 
-- Invoking this skill authorizes creating Linear tickets, pushing new ticket branches, and opening draft PRs. Nothing else outward: no merging, marking PRs ready, commenting, deploying, or touching production data.
+- Without `--dry-run`, actually create the tickets, push the branches, and open the draft PRs as you go; don't stop at local work or ask first. Invoking this skill authorizes creating Linear tickets, pushing new ticket branches, and opening draft PRs. Nothing else outward: no merging, marking PRs ready, commenting, deploying, or touching production data.
 - Don't pause for approval between bugs. Ask only if the area is missing or too vague to bound.
 - Use the named skills for their procedures; this skill's order, stop conditions, and permissions win where they differ.
+
+## Dry run
+
+`--dry-run` runs the same loop, including fixes, gates, and local commits, but writes nothing outside this machine: no Linear creates or edits, no pushes, no PRs. Reading Linear and GitHub is fine.
+
+- **Ticket:** write the full draft (title, description, team, project, label, priority) to a file beside the state file. If an existing ticket would be reused, record its ID and don't change it.
+- **Branch:** name it `bug-hunt/<short-slug>`, or use the existing ticket's branch name. Keep it local.
+- **PR:** write the title and body to a file beside the state file.
+- Record the mode in the state file. If a later run without `--dry-run` resumes it, first publish each saved fix: recheck for duplicate tickets, create the ticket, rename the branch to match, rerun the specs, push, and open the draft PR.
 
 ## Set up
 
@@ -83,7 +92,7 @@ If either fails, discard the attempt and try a different fix. After three failed
 
 - the queue is empty and the code suggests no further grounded hypotheses,
 - five consecutive valid probes find no bug,
-- ten bugs have draft PRs, or
+- ten bugs are fixed, or
 - the environment is broken and can't be repaired locally.
 
 The user can override the numbers. These replace the stop conditions in `/red-spec-hunt`.
@@ -92,9 +101,9 @@ For long runs, give each hypothesis to a fresh agent with the state file as its 
 
 ## Report
 
-Lead with the count of bugs fixed and why the run stopped. Then:
+Lead with the count of bugs fixed and why the run stopped; say if it was a dry run. Then:
 
-- per bug: symptom, ticket, draft PR
+- per bug: symptom, ticket, draft PR (dry run: local branch and paths to the ticket and PR drafts)
 - ticketed but not fixed, and why
 - unclear-intent questions for the user
 - high-risk parts of the area not probed, and checks that couldn't run

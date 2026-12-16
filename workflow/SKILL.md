@@ -37,7 +37,7 @@ Use `/regression` when the question is whether behavior changed vs. a known-good
 
 Report unconfirmed/speculative findings separately.
 
-To hunt and fix a whole feature area unattended, with Linear tickets and draft PRs: `/bug-hunt <area>`.
+To hunt and fix a whole feature area unattended, with Linear tickets and draft PRs: `/bug-hunt <area>`. Add `--dry-run` to keep everything local.
 
 ### Refactor
 
