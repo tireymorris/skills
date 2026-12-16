@@ -20,9 +20,9 @@ description: >-
 `--dry-run` runs the same loop, including fixes, gates, and local commits, but writes nothing outside this machine: no Linear creates or edits, no pushes, no PRs. Reading Linear and GitHub is fine.
 
 - **Ticket:** write the full draft (title, description, team, project, label, priority) to a file beside the state file. If an existing ticket would be reused, record its ID and don't change it.
-- **Branch:** name it `bug-hunt/<short-slug>`, or use the existing ticket's branch name. Keep it local.
+- **Branch:** name it `bug-hunt/<short-slug>`, or the existing ticket's `gitBranchName` if one would be reused. Keep it local.
 - **PR:** write the title and body to a file beside the state file.
-- Record the mode in the state file. If a later run without `--dry-run` resumes it, first publish each saved fix: recheck for duplicate tickets, create the ticket, rename the branch to match, rerun the specs, push, and open the draft PR.
+- Record the mode in the state file. If a later run without `--dry-run` resumes it, first publish each saved fix: recheck for duplicate tickets, create the ticket, rename the branch to its `gitBranchName`, rerun the specs, push, and open the draft PR.
 
 ## Set up
 
@@ -65,11 +65,11 @@ Give a fresh agent the spec, its failure output, the relevant code paths, and th
    - priority by user impact, using the team's guide if there is one
    - title: the user-visible symptom
    - description: steps to reproduce, expected vs. actual, who is affected. State outcomes, not the implementation.
-3. Record the ticket ID in the state file. A save that returned no error succeeded; don't repeat it because a later read looks stale.
+3. Record the ticket ID and its `gitBranchName` in the state file. A save that returned no error succeeded; don't repeat it because a later read looks stale.
 
 ### 4. Fix
 
-1. Create the ticket's branch from the default branch. If the fix depends on an earlier one from this run, stack it and note that.
+1. Create a branch from the default branch, named exactly the ticket's `gitBranchName` from Linear; don't invent or shorten it. If the fix depends on an earlier one from this run, stack it and note that.
 2. With the failing spec as red, make the smallest fix, following `/tdd` and the repo's style guides. No unrelated changes.
 3. Run the spec, its neighbors, and the linters on changed files.
 
