@@ -53,9 +53,10 @@ For each hypothesis:
    - title: the user-visible symptom
    - description: steps, expected vs. actual, who is affected; no implementation
    - if the save returned no error, don't repeat it
-4. **Fix** (same worker). Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix, and note that in the PR. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Schema changes follow the repo's migration rules; run migrations only on local databases.
-5. **Gate** (same worker). Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. On failure, discard the fix and try another. After three, report what was tried so you can add it to the ticket, leave it open, and move on.
-6. **Ship** (same worker). Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`.
+4. **Fix** (same worker). Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix, and note that in the PR. Run `/tdd`, starting from the failing spec as red. Make the smallest fix and no unrelated changes. Run the spec, its neighbors, and linters. Schema changes follow the repo's migration rules; run migrations only on local databases.
+5. **Style review** (same worker). Before any PR, review the whole diff, app and spec code alike, line by line against the repo's style guide, or the matching language style guide skill if it has none. Fix every violation in the changed lines, then rerun the specs and linters. Repeat until a full pass finds none.
+6. **Gate** (same worker). Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. If this leads to code changes, repeat the style review. On failure, discard the fix and try another. After three, report what was tried so you can add it to the ticket, leave it open, and move on.
+7. **Ship** (same worker). Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`.
    - Show the spec's output failing on the default branch and passing with the fix.
    - For user-visible changes, attach before/after screenshots, or a video when timing or multiple steps matter.
    - Tick only PR template boxes that are true.
