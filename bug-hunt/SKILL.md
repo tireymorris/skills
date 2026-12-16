@@ -18,31 +18,38 @@ description: >-
 
 ## Set up
 
-1. Work in a separate worktree from the freshly fetched default branch, using the repo's worktree tooling if any. Never `git stash`; it's shared across worktrees.
+1. Create a worktree per worker from the freshly fetched default branch, using the repo's worktree tooling if any: up to three, or one for a small area. Never `git stash`; it's shared across worktrees.
 2. Map the area with `/code-map`.
 3. Collect known-intended behavior from docs, memory, tickets/PRs, specs, and comments.
 4. Pick the Linear team and active project holding recent tickets for this area, and the team's existing bug label; don't create labels. List them all; name filters miss variants like `Bug 🐞`. If no project clearly fits, leave it unset and report that.
-5. Keep a state file outside version control: mode, area, Linear destination, intended behaviors, hypotheses by user impact, and results. Update it after every step; resume from it if it exists.
+5. Keep a state file outside version control and the workers' worktrees: mode, area, Linear destination, intended behaviors, hypotheses by user impact, and results. Update it after every step; resume from it if it exists.
 
 ## Loop
 
-One hypothesis at a time. On long runs, give each to a fresh agent with the state file.
+You coordinate; subagents do the work.
 
-1. **Probe.** From the default branch, write one failing spec per `/red-spec-hunt`; don't fix yet. If it passes or is invalid, remove it, log it, and move on. If it fails, save the output for the PR.
-2. **Challenge.** Give a fresh agent the spec, its failure, the code paths, and the intended behaviors, but not your argument. Ask it to refute the bug: can a real user reach it, does anything besides the spec justify the expectation, is it deliberate?
+- **You** own the hypothesis queue, the state file, and all Linear writes. Workers report back to you.
+- **Workers** each take one hypothesis in their own worktree, up to three at once. Start a fresh worker per hypothesis. Give it the relevant code paths, intended behaviors, and this skill's rules.
+- **Overlap:** don't run hypotheses that touch the same code at the same time. Run them in turn.
+- **Reuse:** once a hypothesis is finished and its work is committed or discarded, reset the worktree to the default branch for the next one.
+
+For each hypothesis:
+
+1. **Probe** (worker). From the default branch, write one failing spec per `/red-spec-hunt`; don't fix yet. If it passes or is invalid, remove it, log it, and move on. If it fails, save the output for the PR.
+2. **Challenge** (separate agent, never the worker). Give it the spec, its failure, the code paths, and the intended behaviors, but not the worker's argument. Ask it to refute the bug: can a real user reach it, does anything besides the spec justify the expectation, is it deliberate?
    - Refuted: remove the spec, log why, move on.
    - Intent unclear: remove the spec, save the question for the report, move on.
-3. **Ticket.** Search open and closed tickets first. Reuse an open one that's unassigned or the user's. Skip the bug if someone else has it or it was closed as intended/won't fix. Otherwise create one, finishing it before starting another:
+3. **Ticket** (you). Search open and closed tickets first. Reuse an open one that's unassigned or the user's. Skip the bug if someone else has it or it was closed as intended/won't fix. Otherwise create one, finishing it before starting another:
    - assigned to `me`, with the team, project, and label from setup, and priority by user impact, using the team's guide if there is one
    - title: the user-visible symptom
    - description: steps, expected vs. actual, who is affected; no implementation
    - if the save returned no error, don't repeat it
-4. **Fix.** Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix, and note that in the PR. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Schema changes follow the repo's migration rules; run migrations only on local databases.
-5. **Gate.** Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. On failure, discard the fix and try another. After three, add what was tried to the ticket, leave it open, and move on.
-6. **Ship.** Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`.
+4. **Fix** (same worker). Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix, and note that in the PR. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Schema changes follow the repo's migration rules; run migrations only on local databases.
+5. **Gate** (same worker). Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. On failure, discard the fix and try another. After three, report what was tried so you can add it to the ticket, leave it open, and move on.
+6. **Ship** (same worker). Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`.
    - Show the spec's output failing on the default branch and passing with the fix.
    - For user-visible changes, attach before/after screenshots, or a video when timing or multiple steps matter.
-   - Queue any related hypotheses, such as the same mistake in sibling code.
+   - Report any related hypotheses for the queue, such as the same mistake in sibling code.
 
 ## Dry run
 
@@ -59,7 +66,7 @@ One hypothesis at a time. On long runs, give each to a fresh agent with the stat
 - ten bugs are fixed, or
 - the environment is broken and can't be repaired locally.
 
-The user can override the numbers.
+Count results in the order they finish. Once a condition is met, start nothing new and let running workers finish. The user can override the numbers, including the worker limit.
 
 ## Report
 
@@ -69,6 +76,8 @@ Lead with bugs fixed, why the run stopped, and whether it was a dry run. Then li
 - bugs ticketed but not fixed, and why
 - unclear-intent questions
 - high-risk parts not probed and checks that couldn't run
-- worktree and state file locations
+- state file location, and any worktrees left behind
+
+Remove the worktrees this run created once their work is committed; keep the branches.
 
 Don't claim the area is bug-free.
