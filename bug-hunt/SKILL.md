@@ -21,7 +21,7 @@ description: >-
 1. Work in a separate worktree from the freshly fetched default branch, using the repo's worktree tooling if any. Never `git stash`; it's shared across worktrees.
 2. Map the area with `/code-map`.
 3. Collect known-intended behavior from docs, memory, tickets/PRs, specs, and comments.
-4. Pick the Linear team and active project holding recent tickets for this area, and the team's existing bug label. List all labels; name filters miss variants like `Bug 🐞`. If no project clearly fits, leave it unset and report that.
+4. Pick the Linear team and active project holding recent tickets for this area, and the team's existing bug label; don't create labels. List them all; name filters miss variants like `Bug 🐞`. If no project clearly fits, leave it unset and report that.
 5. Keep a state file outside version control: mode, area, Linear destination, intended behaviors, hypotheses by user impact, and results. Update it after every step; resume from it if it exists.
 
 ## Loop
@@ -32,12 +32,12 @@ One hypothesis at a time. On long runs, give each to a fresh agent with the stat
 2. **Challenge.** Give a fresh agent the spec, its failure, the code paths, and the intended behaviors, but not your argument. Ask it to refute the bug: can a real user reach it, does anything besides the spec justify the expectation, is it deliberate?
    - Refuted: remove the spec, log why, move on.
    - Intent unclear: remove the spec, save the question for the report, move on.
-3. **Ticket.** Search open and closed tickets first. Reuse an open one that's unassigned or the user's. Skip the bug if someone else has it or it was closed as intended/won't fix. Otherwise create one:
-   - assigned to `me`, with the team, project, and label from setup, and priority by user impact
+3. **Ticket.** Search open and closed tickets first. Reuse an open one that's unassigned or the user's. Skip the bug if someone else has it or it was closed as intended/won't fix. Otherwise create one, finishing it before starting another:
+   - assigned to `me`, with the team, project, and label from setup, and priority by user impact, using the team's guide if there is one
    - title: the user-visible symptom
    - description: steps, expected vs. actual, who is affected; no implementation
    - if the save returned no error, don't repeat it
-4. **Fix.** Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Run migrations only on local databases.
+4. **Fix.** Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix, and note that in the PR. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Schema changes follow the repo's migration rules; run migrations only on local databases.
 5. **Gate.** Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. On failure, discard the fix and try another. After three, add what was tried to the ticket, leave it open, and move on.
 6. **Ship.** Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`. Queue any related hypotheses, such as the same mistake in sibling code.
 
