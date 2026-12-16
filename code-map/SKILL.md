@@ -20,7 +20,7 @@ For orientation only; not review or implementation. Unless asked:
    - Follow only direct callers/callees as needed.
 2. Find the entry point; trace the main control/data path to its output or external boundary.
 3. Read implementation and relevant tests; filenames alone aren't evidence.
-4. Select ≤5 files that explain the flow:
+4. Select every file needed to explain the flow; no fixed limit. Typically:
    - entry point
    - core logic
    - data/model boundary
@@ -32,11 +32,11 @@ For orientation only; not review or implementation. Unless asked:
 
 ## Answer format
 
-100–180 words; include only applicable sections:
+As short as the area allows; include only applicable sections:
 
 - **Purpose and scope:** one sentence, including the chosen boundary.
 - **Flow:** `entry → key transformation(s) → result/boundary`
-- **Key files:** 3–5 paths with one-line roles.
+- **Key files:** paths with one-line roles, grouped by layer when there are many.
 - **Contract/gotcha and tests:** primary invariant and the most directly related test location, or "no direct test found."
 
 Rules:
