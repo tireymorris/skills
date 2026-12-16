@@ -1,11 +1,11 @@
 ---
 name: repro
-description: Reproduce one reported bug faithfully and safely, then report exact steps, evidence, and gaps without fixing it unless asked. Use verify for broad changed-behavior validation or regression for baseline comparisons.
+description: Reproduce one reported bug faithfully and safely, then report exact steps, evidence, and gaps without fixing it unless asked. Use verify for changed-behavior validation or regression checks against a baseline.
 ---
 
 # Reproduce a bug
 
-Reproduce one reported symptom. Not root-cause analysis, changed-behavior validation (`verify`), or baseline comparison (`regression`). Don't fix it unless asked.
+Reproduce one reported symptom. Not root-cause analysis, changed-behavior validation, or regression checking (`verify`). Don't fix it unless asked.
 
 ## Procedure
 

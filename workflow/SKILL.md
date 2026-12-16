@@ -27,7 +27,7 @@ Route work to the smallest set of skills needed.
 2. If behavior or cause is unclear: `/red-spec-hunt` before implementing.
 3. If asked to fix: `/tdd` for the fix, then `/verify` for the changed flow.
 
-Use `/regression` when the question is whether behavior changed vs. a known-good baseline.
+Use `/verify` with a baseline when the question is whether behavior changed vs. a known-good version.
 
 ### Exploratory defect hunt
 
@@ -44,14 +44,13 @@ To hunt and fix a whole feature area unattended, with Linear tickets and draft P
 1. `/code-map` if needed.
 2. Establish the behavior and the checks that protect it.
 3. `/refactor`, with `/clean-code` for design.
-4. `/regression` when a known-good baseline can be compared; `/verify` for user-impacting changed flows that comparison misses.
+4. `/verify`, comparing against a known-good baseline when possible.
 
 No unrelated behavior changes.
 
 ### Validate a change or PR
 
-- `/verify`: risk-based validation of user-impacting changed behavior.
-- `/regression`: when baseline comparison is part of the question.
+- `/verify`: risk-based validation of user-impacting changed behavior, with a baseline comparison when regressions are the question.
 - `/repro`: one reported symptom; not a substitute for broad validation.
 
 ### Audit test strength
@@ -76,8 +75,7 @@ No unrelated behavior changes.
 | `/bug-hunt` | autonomous find-ticket-fix loop over a feature area |
 | `/tdd` | known contract or confirmed defect |
 | `/repro` | confirming one report, without fixing |
-| `/verify` | user-impacting changed flows |
-| `/regression` | comparison against a known-good baseline |
+| `/verify` | user-impacting changed flows; regression checks against a known-good baseline |
 | `/clean-code` | design principles |
 | `/refactor` | behavior-preserving structural change process |
 
