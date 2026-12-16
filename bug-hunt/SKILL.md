@@ -3,26 +3,30 @@ name: bug-hunt
 description: >-
   Autonomously find and fix bugs in a given feature area: map it, probe one
   hypothesis at a time, and for each confirmed bug create a Linear ticket
-  assigned to the user, fix it test-first, and open a draft PR. Use for
-  /bug-hunt <area> [--dry-run] or "find and fix bugs in X". Use repro for one reported bug.
+  assigned to the user, fix it test-first, and open a draft PR. Also
+  fixes one reported bug unattended, given its ticket. Use for
+  /bug-hunt <area|ticket> [--dry-run] or "find and fix bugs in X". Use repro
+  to only confirm one bug, without fixing it.
 ---
 
 # Bug hunt
 
-`/bug-hunt <area> [--dry-run]`: find bugs in one area, and ticket and fix each confirmed one.
+`/bug-hunt <area|ticket> [--dry-run]`: find bugs in one area, and ticket and fix each confirmed one. Given a Linear ticket, fix just that bug.
 
 - **Authorized:** creating Linear tickets, pushing new ticket branches, opening draft PRs. Do these as you go, without asking.
 - **Nothing else outward:** never merge, mark PRs ready, comment, deploy, or touch production data.
-- Ask only if the area is missing or too vague to bound.
+- Ask only at the start, and only if the area or ticket is missing or too vague to bound.
+- After that, never wait for the user. If a called skill says to stop, ask, or get approval, decide from the evidence. If you can't, log it as a question for the report and move on. This doesn't authorize anything beyond the list above.
 - This skill's order, stop conditions, and permissions override those of the skills it calls.
 
 ## Set up
 
-1. Create a worktree per worker from the freshly fetched default branch, using the repo's worktree tooling if any: up to three, or one for a small area. Never `git stash`; it's shared across worktrees.
-2. Map the area with `/code-map`.
+1. Create one worktree from the freshly fetched default branch, using the repo's worktree tooling if any. Never `git stash`; it's shared across worktrees.
+2. Map the area there with `/code-map`.
 3. Collect known-intended behavior from docs, memory, tickets/PRs, specs, and comments.
 4. Pick the Linear team and active project holding recent tickets for this area, and the team's existing bug label; don't create labels. List them all; name filters miss variants like `Bug 🐞`. If no project clearly fits, leave it unset and report that.
 5. Keep a state file outside version control and the workers' worktrees: mode, area, Linear destination, intended behaviors, hypotheses by user impact, and results. Update it after every step; resume from it if it exists.
+6. Add worktrees only if there are enough non-overlapping hypotheses to use them, up to three in total.
 
 ## Loop
 
@@ -49,7 +53,19 @@ For each hypothesis:
 6. **Ship** (same worker). Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`.
    - Show the spec's output failing on the default branch and passing with the fix.
    - For user-visible changes, attach before/after screenshots, or a video when timing or multiple steps matter.
+   - Tick only PR template boxes that are true.
+   - Only one worker uses Chrome at a time. If it's unavailable, open the PR without the uploads and list the file paths in the report.
    - Report any related hypotheses for the queue, such as the same mistake in sibling code.
+
+## Single ticket
+
+Given a ticket, use one worker and skip the hypothesis queue, the Linear destination, and creating a ticket.
+
+1. Read the ticket and its comments. Map only the affected flow.
+2. Probe by following the reported steps exactly, then write a failing spec for the reported symptom. If it doesn't reproduce, vary one prerequisite at a time, at most twice, then stop and report what was tried.
+3. Continue from Challenge through Ship, using the ticket as is. Don't reassign it. If the bug is refuted or its intent is unclear, stop and report why.
+
+Report related bugs you notice; don't fix them.
 
 ## Dry run
 
