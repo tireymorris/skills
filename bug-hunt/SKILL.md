@@ -13,7 +13,7 @@ description: >-
 
 `/bug-hunt <ticket|feature area> [--dry-run]`
 
-- **Ticket:** fix that one bug.
+- **Ticket:** fix that bug, plus any related bugs found in the code it touches.
 - **Feature area:** find bugs in it, and ticket and fix each confirmed one.
 
 **Run fully autonomously.** Once started, use every skill and subagent below without asking the user to confirm, approve, or choose anything. Skip any step in a called skill that says to stop, ask, or get approval: decide from the evidence, or log it as a question for the report and move on. Tell every subagent this too.
@@ -65,13 +65,17 @@ For each hypothesis:
 
 ## Single ticket
 
-Given a ticket, use one worker and skip the hypothesis queue, the Linear destination, and creating a ticket.
+Given a ticket, use one worker. Don't search the wider area for bugs or create a ticket for the reported one.
 
 1. Read the ticket and its comments. Map only the affected flow.
 2. Probe by following the reported steps exactly, then write a failing spec for the reported symptom. If it doesn't reproduce, vary one prerequisite at a time, at most twice, then stop and report what was tried.
 3. Continue from Challenge through Ship, using the ticket as is. Don't reassign it. If the bug is refuted or its intent is unclear, stop and report why.
 
-Report related bugs you notice; don't fix them.
+Fix related bugs too, without asking. Related means in the code the ticket's flow or fix touches; list anything else in the report.
+
+- Take each through the full loop, from Probe to Ship, with its own ticket and draft PR.
+- Use the original ticket's team and project, the team's bug label, and link the two tickets.
+- If the reported bug's fix depends on a related one, fix the related one first and stack on it.
 
 ## Dry run
 
