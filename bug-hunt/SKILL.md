@@ -37,7 +37,7 @@ One hypothesis at a time. On long runs, give each to a fresh agent with the stat
    - title: the user-visible symptom
    - description: steps, expected vs. actual, who is affected; no implementation
    - if the save returned no error, don't repeat it
-4. **Fix.** Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix. Make the smallest fix per `/tdd`. Run the spec, its neighbors, and linters. Run migrations only on local databases.
+4. **Fix.** Branch from the default branch using the ticket's exact `gitBranchName`; stack only if it depends on an earlier fix. Run `/tdd`, starting from the failing spec as red. Make the smallest fix, follow the repo's style guides, and make no unrelated changes. Run the spec, its neighbors, and linters. Run migrations only on local databases.
 5. **Gate.** Run `/verify` with the default branch as the baseline, exercising the UI for user-visible changes. On failure, discard the fix and try another. After three, add what was tried to the ticket, leave it open, and move on.
 6. **Ship.** Commit and open a **draft** PR linked to the ticket, one bug per PR. Use the repo's own commit and PR skills if it has them, otherwise `/commit` and `/create-pr`. Queue any related hypotheses, such as the same mistake in sibling code.
 
