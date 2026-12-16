@@ -5,18 +5,23 @@ description: >-
   hypothesis at a time, and for each confirmed bug create a Linear ticket
   assigned to the user, fix it test-first, and open a draft PR. Also
   fixes one reported bug unattended, given its ticket. Use for
-  /bug-hunt <area|ticket> [--dry-run] or "find and fix bugs in X". Use repro
+  /bug-hunt <ticket|feature area> [--dry-run] or "find and fix bugs in X". Use repro
   to only confirm one bug, without fixing it.
 ---
 
 # Bug hunt
 
-`/bug-hunt <area|ticket> [--dry-run]`: find bugs in one area, and ticket and fix each confirmed one. Given a Linear ticket, fix just that bug.
+`/bug-hunt <ticket|feature area> [--dry-run]`
+
+- **Ticket:** fix that one bug.
+- **Feature area:** find bugs in it, and ticket and fix each confirmed one.
+
+**Run fully autonomously.** Once started, use every skill and subagent below without asking the user to confirm, approve, or choose anything. Skip any step in a called skill that says to stop, ask, or get approval: decide from the evidence, or log it as a question for the report and move on. Tell every subagent this too.
 
 - **Authorized:** creating Linear tickets, pushing new ticket branches, opening draft PRs. Do these as you go, without asking.
 - **Nothing else outward:** never merge, mark PRs ready, comment, deploy, or touch production data.
-- Ask only at the start, and only if the area or ticket is missing or too vague to bound.
-- After that, never wait for the user. If a called skill says to stop, ask, or get approval, decide from the evidence. If you can't, log it as a question for the report and move on. This doesn't authorize anything beyond the list above.
+- Autonomy doesn't authorize anything beyond this list.
+- The only question allowed is at the start, if the ticket or area is missing or too vague to bound.
 - This skill's order, stop conditions, and permissions override those of the skills it calls.
 
 ## Set up
