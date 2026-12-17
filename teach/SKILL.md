@@ -21,7 +21,7 @@ Before the map, read enough to get its topics right:
 2. Read the surrounding code it builds on: callers, services, models. A diff alone doesn't explain why a change is where it is.
 3. For a diff, assign every changed file to a topic, including one-line edits and tests.
 
-Before each dive, read that topic's code closely. For each change, find the reason: what the code did or assumed before, and what no longer holds. Say so when a reason is inferred.
+Before each dive, read that topic's code closely, including the callers and callees it depends on, and note exact line numbers. For each change, find the reason: what the code did or assumed before, and what no longer holds. Say so when a reason is inferred.
 
 ## The map
 
@@ -37,16 +37,18 @@ End by asking which to dig into. Accept a number, a name, a question of their ow
 
 ## A dive
 
-About one screen on the chosen topic:
+Teach from the code: the user should finish able to open the file and recognize what they see. Every dive shows the real code it explains.
 
 - **Place it:** one line on where this sits in the flow.
 - **Context first:** how this part already works, in a sentence or two.
-- **Then the detail:** what it does, or what changed, and why it's needed here. Build from the simplest case to the hardest.
+- **Show the code, then explain it:** quote the lines that do the work, headed by `path:line`, then say what the important lines do and why. For a change, show a before/after or a diff hunk. Build from the simplest case to the hardest.
+- **Trace one real case:** follow a concrete input through the code, naming each method called, each branch taken or early return hit, and the resulting values or rows.
+- **Name the real things:** use the actual methods, columns, flags and callers, with `path:line`. Define each on first use. Prose adds the reason; it doesn't replace the code.
 - If it relies on a topic not yet covered, explain just enough in a sentence; don't detour.
-- Define each domain term or internal name on first use. Use a small concrete example where a rule is abstract.
-- Quote code only when a few lines are clearer than prose. Cite `path:line`.
 
-If the topic is too big for a screen, teach its core and offer the rest as subtopics.
+Keep snippets to about 5-20 lines, copied exactly, with `...` for cuts. Skip boilerplate and code that needs no explanation. For tests, show the key setup and assertion, and say what would make it fail.
+
+Keep the prose to about one screen; code doesn't count toward it. If the topic is still too big, teach its core and offer the rest as subtopics. Never shorten a dive by dropping its code.
 
 ## Return to the map
 
@@ -62,5 +64,5 @@ When every topic is covered or the user is done, close with two or three sentenc
 ## Notes
 
 - Use plain text menus, so every topic fits and free-form replies work.
-- If the user asks for everything at once, or can't reply, skip the loop and teach all topics in order.
+- If the user asks for everything at once, or can't reply, skip the loop and teach all topics in order, each as a full dive with its code. If that won't fit in one reply, send as many full dives as fit and continue next turn; don't compress them into summaries.
 - Mention a bug or risk only where it helps understanding, and say whether it was tested. This isn't a review.
